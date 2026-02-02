@@ -8,14 +8,18 @@ using IMS.BusinessModel.Entity;
 using IMS.Dao;
 using IMS.Services.BaseServices;
 using NHibernate;
+using log4net;
 
 namespace IMS.Services.SecondaryServices
 {
     public class PaymentVoucherService : BaseSecondaryService<PaymentVoucher>
     {
         private readonly IBaseDao<PaymentVoucher> _baseDao = new BaseDao<PaymentVoucher>();
+        private static readonly ILog log = LogManager.GetLogger(typeof(PaymentVoucherService));
         private readonly IBaseDao<Bill> _billDao = new BaseDao<Bill>();
+        private static readonly ILog log = LogManager.GetLogger(typeof(PaymentVoucherService));
         private readonly IBaseDao<PurchaseOrder> _purchaseOrderDao = new BaseDao<PurchaseOrder>();
+        private static readonly ILog log = LogManager.GetLogger(typeof(PaymentVoucherService));
 
         public async Task<List<PaymentVoucherDto>> GetAll(ISession session, DataRequest dataRequest)
         {
@@ -26,7 +30,7 @@ namespace IMS.Services.SecondaryServices
             }
             catch (Exception e)
             {
-                Console.WriteLine(e);
+                log.Error("Error in operation", e);
                 throw;
             }
         }
@@ -62,8 +66,9 @@ namespace IMS.Services.SecondaryServices
                     await _purchaseOrderDao.Update(relatedSalesOrder, session);
                     await transaction.CommitAsync();
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
+                    log.Error("Error in transaction", ex);
                     await transaction.RollbackAsync();
                     throw;
                 }
@@ -85,8 +90,9 @@ namespace IMS.Services.SecondaryServices
 
                     await transaction.CommitAsync();
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
+                    log.Error("Error in transaction", ex);
                     await transaction.RollbackAsync();
                     throw;
                 }

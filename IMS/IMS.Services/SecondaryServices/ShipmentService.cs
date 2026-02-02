@@ -8,13 +8,16 @@ using IMS.BusinessModel.Entity;
 using IMS.Dao;
 using IMS.Services.BaseServices;
 using NHibernate;
+using log4net;
 
 namespace IMS.Services.SecondaryServices
 {
     public class ShipmentService : BaseSecondaryService<Shipment>
     {
          private readonly IBaseDao<Shipment> _baseDao = new BaseDao<Shipment>();
+        private static readonly ILog log = LogManager.GetLogger(typeof(ShipmentService));
          private readonly IBaseDao<SalesOrder> _salesOrderDao = new BaseDao<SalesOrder>();
+        private static readonly ILog log = LogManager.GetLogger(typeof(ShipmentService));
 
          public async Task<List<ShipmentDto>> GetAll(ISession session, DataRequest dataRequest)
         {
@@ -25,7 +28,7 @@ namespace IMS.Services.SecondaryServices
             }
             catch (Exception e)
             {
-                Console.WriteLine(e);
+                log.Error("Error in operation", e);
                 throw;
             }
         }
@@ -48,8 +51,9 @@ namespace IMS.Services.SecondaryServices
                     await _salesOrderDao.Update(salesOrder, session);
                     await transaction.CommitAsync();
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
+                    log.Error("Error in transaction", ex);
                     await transaction.RollbackAsync();
                     throw;
                 }
@@ -71,8 +75,9 @@ namespace IMS.Services.SecondaryServices
                     
                     await transaction.CommitAsync();
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
+                    log.Error("Error in transaction", ex);
                     await transaction.RollbackAsync();
                     throw;
                 }

@@ -14,6 +14,7 @@ namespace IMS.WEB.Controllers.IMS
     [Authorize]
     public class VendorController : Controller
     {
+        private static readonly ILog log = LogManager.GetLogger(typeof(VendorController));
         private readonly VendorService _vendorService = new VendorService();
         private readonly ILog _logger = LogManager.GetLogger("IMS.WEB");
 
@@ -41,7 +42,7 @@ namespace IMS.WEB.Controllers.IMS
             }
             catch (Exception ex)
             {
-                Console.WriteLine(ex);
+                log.Error("Error in controller action", ex);
                 _logger.Error(ex.Message, ex);
                 throw;
             }
@@ -61,7 +62,7 @@ namespace IMS.WEB.Controllers.IMS
             }
             catch (Exception ex)
             {
-                Console.WriteLine(ex);
+                log.Error("Error in controller action", ex);
                 _logger.Error(ex.Message, ex);
                 throw;
             }

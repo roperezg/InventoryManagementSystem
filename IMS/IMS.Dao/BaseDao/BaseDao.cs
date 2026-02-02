@@ -11,6 +11,7 @@ using IMS.BusinessModel.Entity;
 using IMS.BusinessModel.Entity.Configuration;
 using NHibernate.Linq;
 using NHibernate.Transform;
+using log4net;
 
 namespace IMS.Dao
 {
@@ -33,11 +34,11 @@ namespace IMS.Dao
 
     public class BaseDao<TEntity> : IBaseDao<TEntity> where TEntity :class, IBaseEntity
     {
-        //private readonly ISession _session;
+        private static readonly ILog log = LogManager.GetLogger(typeof(BaseDao<TEntity>));
 
         public BaseDao()
         {
-          
+
         }
 
         public async Task<TEntity> GetById(long id, ISession session)
@@ -69,7 +70,7 @@ namespace IMS.Dao
             }
             catch (Exception e)
             {
-                Console.WriteLine(e);
+                log.Error("Error getting monthly total sales", e);
                 throw;
             }
         }
@@ -235,37 +236,64 @@ namespace IMS.Dao
 
         public async Task UpdateRank(ISession session,bool isPromoted, int oldRank, int newRank, long id)
         {
-            var  sql = isPromoted ? $@"
-                UPDATE {typeof(TEntity).Name}
-                SET Rank = Rank + 1
-                WHERE Rank >= {newRank} AND Rank < {oldRank};
-                UPDATE {typeof(TEntity).Name}
-                SET Rank = {newRank}
-                WHERE Id = {id}
-            " : $@"
-                UPDATE {typeof(TEntity).Name}
-                SET Rank = Rank - 1
-                WHERE Rank <= {newRank} AND Rank > {oldRank};
-                UPDATE {typeof(TEntity).Name}
-                SET Rank = {newRank}
-                WHERE Id = {id}
-            ";
-            IQuery query = session.CreateSQLQuery(sql);
-            
-            await query.ExecuteUpdateAsync();
+            var tableName = typeof(TEntity).Name;
+
+            if (isPromoted)
+            {
+                // First update: shift ranks
+                var sql1 = $@"UPDATE {tableName}
+                              SET Rank = Rank + 1
+                              WHERE Rank >= :newRank AND Rank < :oldRank";
+                var query1 = session.CreateSQLQuery(sql1);
+                query1.SetParameter("newRank", newRank);
+                query1.SetParameter("oldRank", oldRank);
+                await query1.ExecuteUpdateAsync();
+
+                // Second update: set new rank
+                var sql2 = $@"UPDATE {tableName}
+                              SET Rank = :newRank
+                              WHERE Id = :id";
+                var query2 = session.CreateSQLQuery(sql2);
+                query2.SetParameter("newRank", newRank);
+                query2.SetParameter("id", id);
+                await query2.ExecuteUpdateAsync();
+            }
+            else
+            {
+                // First update: shift ranks
+                var sql1 = $@"UPDATE {tableName}
+                              SET Rank = Rank - 1
+                              WHERE Rank <= :newRank AND Rank > :oldRank";
+                var query1 = session.CreateSQLQuery(sql1);
+                query1.SetParameter("newRank", newRank);
+                query1.SetParameter("oldRank", oldRank);
+                await query1.ExecuteUpdateAsync();
+
+                // Second update: set new rank
+                var sql2 = $@"UPDATE {tableName}
+                              SET Rank = :newRank
+                              WHERE Id = :id";
+                var query2 = session.CreateSQLQuery(sql2);
+                query2.SetParameter("newRank", newRank);
+                query2.SetParameter("id", id);
+                await query2.ExecuteUpdateAsync();
+            }
         }
 
         private async Task UpdateRankOnDelete(ISession session, int deletedRank)
         {
-            var sql = $"UPDATE {typeof(TEntity).Name} SET Rank = Rank - 1 WHERE Rank > {deletedRank}";
+            var tableName = typeof(TEntity).Name;
+            var sql = $"UPDATE {tableName} SET Rank = Rank - 1 WHERE Rank > :deletedRank";
             IQuery query = session.CreateSQLQuery(sql);
+            query.SetParameter("deletedRank", deletedRank);
             await query.ExecuteUpdateAsync();
         }
 
 
         public int GetHighestRank(ISession session)
         {
-            if(session.Query<TEntity>().ToList().Count!=0)
+            var hasRecords = session.Query<TEntity>().Any();
+            if(hasRecords)
             {
                 return session.Query<TEntity>()
                               .Select(b => b.Rank)

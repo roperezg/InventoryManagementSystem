@@ -41,8 +41,11 @@ namespace IMS.Services.Helpers
                     }
                     catch (System.Exception ex)
                     {
-                        log.Error("Error occurred during NHibernate configuration: " + ex.Message);
-                        log.Error("InnerException"+ex.InnerException.Message);
+                        log.Error("Error occurred during NHibernate configuration: " + ex.Message, ex);
+                        if (ex.InnerException != null)
+                        {
+                            log.Error("InnerException: " + ex.InnerException.Message, ex.InnerException);
+                        }
                         throw; // Re-throw the exception to let it propagate to the caller
                     }
                 }

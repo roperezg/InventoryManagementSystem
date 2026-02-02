@@ -1,0 +1,68 @@
+IMS-001 | Install Npgsql and NHibernate PostgreSQL packages | Small | Simple | YES | None
+IMS-002 | Refactor BaseDao.UpdateRank() to HQL | Medium | Complex | YES | None
+IMS-003 | Refactor BaseDao.UpdateRankOnDelete() to HQL | Small | Medium | NO | IMS-002
+IMS-004 | Create FluentNhibernateConfigurationPg for PostgreSQL | Medium | Complex | YES | IMS-001
+IMS-005 | Add PostgreSQL configuration to web.config | Small | Simple | YES | IMS-001
+IMS-006 | Create IMS.Dao.Tests project with NUnit infrastructure | Medium | Medium | YES | None
+IMS-007 | Update controllers to use EnablePostgres toggle | Medium | Medium | NO | IMS-004, IMS-005
+IMS-008 | Create ProductCategoryMapPg with PostgreSQL sequence | Small | Simple | NO | IMS-004
+IMS-009 | Create UnitOfMeasurementMapPg with PostgreSQL sequence | Small | Simple | NO | IMS-004
+IMS-010 | Create CustomerTypeMapPg with PostgreSQL sequence | Small | Simple | NO | IMS-004
+IMS-011 | Create VendorTypeMapPg with PostgreSQL sequence | Small | Simple | NO | IMS-004
+IMS-012 | Create BillTypeMapPg with PostgreSQL sequence | Small | Simple | NO | IMS-004
+IMS-013 | Create InvoiceTypeMapPg with PostgreSQL sequence | Small | Simple | NO | IMS-004
+IMS-014 | Create PaymentTypeMapPg with PostgreSQL sequence | Small | Simple | NO | IMS-004
+IMS-015 | Create ShipmentTypeMapPg with PostgreSQL sequence | Small | Simple | NO | IMS-004
+IMS-016 | Create CashBankMapPg with PostgreSQL sequence | Small | Simple | NO | IMS-004
+IMS-017 | Create integration tests for configuration entities | Medium | Medium | NO | IMS-008, IMS-009, IMS-010, IMS-011, IMS-012, IMS-013, IMS-014, IMS-015, IMS-016
+IMS-018 | Create CustomerMapPg with PostgreSQL sequence | Small | Medium | NO | IMS-010
+IMS-019 | Create VendorMapPg with PostgreSQL sequence | Small | Medium | NO | IMS-011
+IMS-020 | Create ProductMapPg with PostgreSQL sequence | Medium | Medium | NO | IMS-008, IMS-009
+IMS-021 | Refactor ProductService.GetCategoryBasedProductsCount() to HQL | Medium | Complex | NO | IMS-020
+IMS-022 | Create integration tests for Customer CRUD operations | Small | Simple | NO | IMS-018
+IMS-023 | Create integration tests for Vendor CRUD operations | Small | Simple | NO | IMS-019
+IMS-024 | Create integration tests for Product CRUD operations | Medium | Medium | NO | IMS-020
+IMS-025 | Create SalesOrderMapPg with PostgreSQL sequence | Medium | Medium | NO | IMS-018
+IMS-026 | Create PurchaseOrderMapPg with PostgreSQL sequence | Medium | Medium | NO | IMS-019
+IMS-027 | Create InvoiceMapPg with PostgreSQL sequence | Medium | Complex | NO | IMS-025, IMS-013
+IMS-028 | Create BillMapPg with PostgreSQL sequence | Medium | Complex | NO | IMS-026, IMS-012
+IMS-029 | Create ShipmentMapPg with PostgreSQL sequence | Small | Medium | NO | IMS-025, IMS-015
+IMS-030 | Create PaymentReceivedMapPg with PostgreSQL sequence | Medium | Medium | NO | IMS-027, IMS-014
+IMS-031 | Create PaymentVoucherMapPg with PostgreSQL sequence | Medium | Medium | NO | IMS-028, IMS-014, IMS-016
+IMS-032 | Create SalesOrderLineMapPg with composite key | Medium | Complex | NO | IMS-025, IMS-020
+IMS-033 | Create PurchaseOrderLineMapPg with composite key | Medium | Complex | NO | IMS-026, IMS-020
+IMS-034 | Create integration tests for order creation flows | Large | Complex | NO | IMS-032, IMS-033
+IMS-035 | Test circular FK resolution (SalesOrder ↔ Invoice) | Medium | Complex | NO | IMS-027
+IMS-036 | Test circular FK resolution (PurchaseOrder ↔ Bill) | Medium | Complex | NO | IMS-028
+IMS-037 | Create integration tests for ProductService | Medium | Medium | NO | IMS-021
+IMS-038 | Create integration tests for CustomerService | Small | Simple | NO | IMS-022
+IMS-039 | Create integration tests for VendorService | Small | Simple | NO | IMS-023
+IMS-040 | Create integration tests for SalesOrderService | Medium | Complex | NO | IMS-034
+IMS-041 | Create integration tests for PurchaseOrderService | Medium | Complex | NO | IMS-034
+IMS-042 | Create integration tests for InvoiceService | Medium | Medium | NO | IMS-027
+IMS-043 | Create integration tests for BillService | Medium | Medium | NO | IMS-028
+IMS-044 | Create integration tests for ShipmentService | Small | Simple | NO | IMS-029
+IMS-045 | Create integration tests for PaymentVoucherService | Medium | Medium | NO | IMS-031
+IMS-046 | Create integration tests for PaymentReceiveService | Medium | Medium | NO | IMS-030
+IMS-047 | Test transaction management (commit, rollback) | Medium | Complex | NO | IMS-040, IMS-041
+IMS-048 | Test cross-entity operations (stock updates) | Medium | Complex | NO | IMS-040
+IMS-049 | Test rank update operations across entities | Medium | Medium | NO | IMS-002, IMS-003
+IMS-050 | Test grid operations (filtering, sorting, paging) | Medium | Medium | NO | IMS-037, IMS-038, IMS-039
+IMS-051 | Performance baseline tests (SQL Server vs PostgreSQL) | Medium | Medium | NO | IMS-050
+IMS-052 | Create PostgreSQL sequence creation script | Small | Simple | NO | IMS-004
+IMS-053 | Create PostgreSQL index creation script | Medium | Medium | NO | IMS-052
+IMS-054 | Test all configuration controller endpoints | Medium | Simple | NO | IMS-017
+IMS-055 | Test ProductController endpoints with PostgreSQL | Medium | Medium | NO | IMS-037
+IMS-056 | Test CustomerController endpoints with PostgreSQL | Small | Simple | NO | IMS-038
+IMS-057 | Test VendorController endpoints with PostgreSQL | Small | Simple | NO | IMS-039
+IMS-058 | Test SalesOrderController endpoints with PostgreSQL | Medium | Medium | NO | IMS-040
+IMS-059 | Test PurchaseOrderController endpoints with PostgreSQL | Medium | Medium | NO | IMS-041
+IMS-060 | Test InvoiceController endpoints with PostgreSQL | Medium | Medium | NO | IMS-042
+IMS-061 | Test BillController endpoints with PostgreSQL | Medium | Medium | NO | IMS-043
+IMS-062 | Test ShipmentController endpoints with PostgreSQL | Small | Simple | NO | IMS-044
+IMS-063 | Test PaymentVoucherController endpoints with PostgreSQL | Medium | Medium | NO | IMS-045
+IMS-064 | Test PaymentReceiveController endpoints with PostgreSQL | Medium | Medium | NO | IMS-046
+IMS-065 | Test dashboard analytics with PostgreSQL | Medium | Medium | NO | IMS-051
+IMS-066 | End-to-end test (order → invoice → payment → shipment) | Large | Complex | NO | IMS-058, IMS-060, IMS-063, IMS-062
+IMS-067 | Performance testing under load | Medium | Medium | NO | IMS-066
+IMS-068 | Document rollback procedures | Small | Simple | NO | IMS-066

@@ -4,12 +4,14 @@ using IMS.BusinessModel.Dto.CommonDtos;
 using IMS.BusinessModel.Entity.Common;
 using IMS.Dao;
 using NHibernate;
+using log4net;
 
 namespace IMS.Services.BaseServices
 {
     public class BaseSecondaryService<TEntity> where TEntity :class, IBaseEntity
     {
         private readonly IBaseDao<TEntity> _baseDao;
+        private static readonly ILog log = LogManager.GetLogger(typeof(BaseSecondaryService<TEntity>));
 
         protected BaseSecondaryService()
         {
@@ -30,18 +32,19 @@ namespace IMS.Services.BaseServices
                 {
                     if (changeRankDto.OldRank > changeRankDto.NewRank)
                     {
-                        await _baseDao.UpdateRank(sess,true, 
+                        await _baseDao.UpdateRank(sess,true,
                             changeRankDto.OldRank, changeRankDto.NewRank, changeRankDto.Id);
                     }
                     else if(changeRankDto.OldRank < changeRankDto.NewRank)
                     {
-                       await _baseDao.UpdateRank(sess,false, 
+                       await _baseDao.UpdateRank(sess,false,
                             changeRankDto.OldRank, changeRankDto.NewRank, changeRankDto.Id);
                     }
                     await transaction.CommitAsync();
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
+                    log.Error($"Error updating rank for entity {changeRankDto.Id}", ex);
                     await transaction.RollbackAsync();
                     throw;
                 }
@@ -61,8 +64,9 @@ namespace IMS.Services.BaseServices
                     }
                     await transaction.CommitAsync();
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
+                    log.Error($"Error deleting entity with ID {entityId}", ex);
                     await transaction.RollbackAsync();
                     throw;
                 }
@@ -84,9 +88,10 @@ namespace IMS.Services.BaseServices
                         return true;
                     }
                 }
-                catch (Exception e)
+                catch (Exception ex)
                 {
-                    Console.WriteLine(e);
+                    log.Error($"Error soft deleting entity with ID {entityId}", ex);
+                    await transaction.RollbackAsync();
                     throw;
                 }
             }
@@ -102,7 +107,7 @@ namespace IMS.Services.BaseServices
             }
             catch (Exception ex)
             {
-                Console.WriteLine(ex);
+                log.Error("Error getting next rank", ex);
                 throw;
             }
         }

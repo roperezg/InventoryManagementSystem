@@ -10,12 +10,14 @@ using IMS.BusinessModel.Entity;
 using IMS.Dao;
 using IMS.Services.BaseServices;
 using NHibernate;
+using log4net;
 
 namespace IMS.Services.SecondaryServices
 {
     public class ProductService : BaseSecondaryService<Product>
     {
          private readonly IBaseDao<Product> _baseDao = new BaseDao<Product>();
+         private static readonly ILog log = LogManager.GetLogger(typeof(ProductService));
 
          public async Task<List<ProductDto>> GetAll(ISession session, DataRequest dataRequest)
         {
@@ -26,7 +28,7 @@ namespace IMS.Services.SecondaryServices
             }
             catch (Exception e)
             {
-                Console.WriteLine(e);
+                log.Error("Error in ProductService", e);
                 throw;
             }
         }
@@ -54,8 +56,9 @@ namespace IMS.Services.SecondaryServices
                     await _baseDao.Create(mappedProduct, session);
                     await transaction.CommitAsync();
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
+                    log.Error($"Error creating product {productFormDto.ProductName}", ex);
                     await transaction.RollbackAsync();
                     throw;
                 }
@@ -71,7 +74,7 @@ namespace IMS.Services.SecondaryServices
             }
             catch (Exception ex)
             {
-                Console.WriteLine(ex);
+                log.Error("Error in ProductService", ex);
                 throw;
             }
         }
@@ -91,7 +94,7 @@ namespace IMS.Services.SecondaryServices
             }
             catch (Exception e)
             {
-                Console.WriteLine(e);
+                log.Error("Error in ProductService", e);
                 throw;
             }
         }
@@ -113,13 +116,14 @@ namespace IMS.Services.SecondaryServices
                     var mappedProduct = MapToEntity(productDto, product);
                     mappedProduct.ModificationDate = DateTime.Now;
                     mappedProduct.ModifiedBy = modifiedById;
-                    
+
                     await _baseDao.Update(mappedProduct, sess);
-                    
+
                     await transaction.CommitAsync();
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
+                    log.Error($"Error updating product {productDto.Id}", ex);
                     await transaction.RollbackAsync();
                     throw;
                 }

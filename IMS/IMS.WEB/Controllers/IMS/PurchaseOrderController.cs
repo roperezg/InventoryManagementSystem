@@ -15,6 +15,7 @@ namespace IMS.WEB.Controllers.IMS
     [Authorize]
     public class PurchaseOrderController : Controller
     {
+        private static readonly ILog log = LogManager.GetLogger(typeof(PurchaseOrderController));
         private readonly PurchaseOrderService _purchaseOrderService = new PurchaseOrderService();
         private readonly ILog _logger = LogManager.GetLogger("IMS.WEB");
 
@@ -42,7 +43,7 @@ namespace IMS.WEB.Controllers.IMS
             }
             catch (Exception e)
             {
-                Console.WriteLine(e);
+                log.Error("Error in controller action", e);
                 _logger.Error(e.Message,e);
                 throw;
             }
@@ -62,7 +63,7 @@ namespace IMS.WEB.Controllers.IMS
             }
             catch (Exception e)
             {
-                Console.WriteLine(e);
+                log.Error("Error in controller action", e);
                 _logger.Error(e.Message,e);
                 throw;
             }

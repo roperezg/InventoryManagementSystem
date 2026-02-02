@@ -3,6 +3,7 @@ using IMS.BusinessModel.Dto.GridData;
 using IMS.BusinessModel.Entity;
 using IMS.Dao;
 using NHibernate;
+using log4net;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,6 +16,7 @@ namespace IMS.Services.SecondaryServices
     public class CustomerService : BaseSecondaryService<Customer>
     {
         private readonly IBaseDao<Customer> _baseDao;
+        private static readonly ILog log = LogManager.GetLogger(typeof(CustomerService));
         public CustomerService()
         {
             _baseDao = new BaseDao<Customer>();
@@ -29,7 +31,7 @@ namespace IMS.Services.SecondaryServices
             }
             catch (Exception e)
             {
-                Console.WriteLine(e);
+                log.Error("Error in operation", e);
                 throw;
             }
         }
@@ -42,7 +44,7 @@ namespace IMS.Services.SecondaryServices
             }
             catch (Exception ex)
             {
-                Console.WriteLine(ex);
+                log.Error("Error in operation", ex);
                 throw;
             }
         }
@@ -69,8 +71,9 @@ namespace IMS.Services.SecondaryServices
                     await _baseDao.Create(mappedCustomer, session);
                     await transaction.CommitAsync();
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
+                    log.Error("Error in transaction", ex);
                     await transaction.RollbackAsync();
                     throw;
                 }
@@ -92,8 +95,9 @@ namespace IMS.Services.SecondaryServices
                     
                     await transaction.CommitAsync();
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
+                    log.Error("Error in transaction", ex);
                     await transaction.RollbackAsync();
                     throw;
                 }
